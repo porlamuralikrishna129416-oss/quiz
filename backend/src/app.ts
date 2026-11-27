@@ -13,7 +13,7 @@ export const app = express();
 
 app.disable("x-powered-by");
 app.use(helmet());
-app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
+app.use(cors({ origin: new URL(env.CLIENT_ORIGIN).origin, credentials: true }));
 app.use(express.json({ limit: "20kb" }));
 app.use(cookieParser());
 
