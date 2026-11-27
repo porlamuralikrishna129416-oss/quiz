@@ -22,7 +22,10 @@ export const profileSchema = z.object({
   username: z.string().trim().min(2).max(40),
 });
 
-export function parseBody<T>(schema: z.ZodType<T>, body: unknown): T {
+export function parseBody<S extends z.ZodType>(
+  schema: S,
+  body: unknown,
+): z.output<S> {
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     const error = new Error(parsed.error.issues.map((issue) => issue.message).join(", "));
