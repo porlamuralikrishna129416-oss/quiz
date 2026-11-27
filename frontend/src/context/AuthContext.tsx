@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import axios from "axios";
-import { api } from "../lib/api";
-import { getErrorMessage } from "../lib/api";
+import { api, getApiConfigurationError, hasApiConfiguration, getErrorMessage } from "../lib/api";
 import type { User } from "../types";
 
 interface AuthContextValue {
@@ -22,6 +21,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authError, setAuthError] = useState("");
 
   const refreshUser = useCallback(async () => {
+    if (!hasApiConfiguration) {
+      setUser(null);
+      setAuthError(getApiConfigurationError());
+      setLoading(false);
+      return;
+    }
     try {
       const { data } = await api.get("/auth/me");
       setUser(data.data.user);

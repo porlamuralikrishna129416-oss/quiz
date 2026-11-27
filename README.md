@@ -52,6 +52,15 @@ QuizMaster is a full-stack quiz platform built with React, TypeScript, Express, 
 
    Start the compiled API with `npm --prefix backend start`; serve the compiled frontend in `frontend/dist` from a static host. Set `CLIENT_ORIGIN` to the deployed frontend origin and use HTTPS in production.
 
+## Deploying the API to Render and frontend to Vercel
+
+The root `render.yaml` defines a free Render web service rooted at `backend`, with production build and start commands, a health check, the Vercel CORS origin, and a generated JWT secret.
+
+1. In Render, create a Blueprint from this repository and provide `MONGODB_URI` when prompted. Use a rotated Atlas credential; do not reuse a URI whose password has been shared publicly.
+2. Wait for the Render service health check at `/api/health` to pass, then copy the service URL.
+3. In the Vercel project settings, add `VITE_API_URL` with the value `https://<your-render-service>.onrender.com/api` for Production, then redeploy the frontend. Vite embeds this value at build time.
+4. The frontend uses `http://localhost:4000/api` only in development. A production build without `VITE_API_URL` shows a configuration error instead of sending API requests to the visitor's localhost.
+
 ## API overview
 
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
