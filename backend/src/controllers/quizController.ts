@@ -44,7 +44,11 @@ export const getQuestions = asyncHandler(async (req: Request, res: Response) => 
       category: quiz.category,
       difficulty: quiz.difficulty,
       description: quiz.description,
-      questions: quiz.questions.map((question) => ({ id: question.id, text: question.text, options: question.options })),
+      questions: Array.from(quiz.questions).map((question) => ({
+        id: question.id,
+        text: question.text,
+        options: question.options,
+      })),
     },
   });
 });
@@ -56,13 +60,14 @@ export const submitQuiz = asyncHandler(async (req: Request, res: Response) => {
     res.status(404).json({ success: false, message: "Quiz not found" });
     return;
   }
+  const questions = Array.from(quiz.questions);
   const submittedIds = input.answers.map((answer) => answer.questionId);
-  if (new Set(submittedIds).size !== submittedIds.length || quiz.questions.some((question) => !submittedIds.includes(question.id))) {
+  if (new Set(submittedIds).size !== submittedIds.length || questions.some((question) => !submittedIds.includes(question.id))) {
     res.status(400).json({ success: false, message: "Answers must include each quiz question exactly once" });
     return;
   }
 
-  const answers = quiz.questions.map((question) => {
+  const answers = questions.map((question) => {
     const submitted = input.answers.find((answer) => answer.questionId === question.id);
     const selectedAnswer = submitted?.selectedAnswer ?? null;
     return {
@@ -73,14 +78,14 @@ export const submitQuiz = asyncHandler(async (req: Request, res: Response) => {
     };
   });
   const score = answers.filter((answer) => answer.isCorrect).length;
-  const percentage = Math.round((score / quiz.questions.length) * 100);
+  const percentage = Math.round((score / questions.length) * 100);
   const result = await Result.create({
     userId: req.userId,
     quizId: quiz._id,
     category: quiz.category,
     difficulty: quiz.difficulty,
     score,
-    totalQuestions: quiz.questions.length,
+    totalQuestions: questions.length,
     percentage,
     answers,
   });
@@ -91,11 +96,11 @@ export const submitQuiz = asyncHandler(async (req: Request, res: Response) => {
       category: quiz.category,
       difficulty: quiz.difficulty,
       score,
-      totalQuestions: quiz.questions.length,
+      totalQuestions: questions.length,
       percentage,
       passed: percentage >= 60,
       completedAt: result.completedAt,
-      review: quiz.questions.map((question) => {
+      review: questions.map((question) => {
         const answer = answers.find((item) => item.questionId.toString() === question.id);
         return {
           questionId: question.id,

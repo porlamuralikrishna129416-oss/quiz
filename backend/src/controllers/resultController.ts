@@ -46,7 +46,9 @@ export const getResult = asyncHandler(async (req: Request, res: Response) => {
       passed: result.percentage >= 60,
       completedAt: result.completedAt,
       review: quiz.questions.map((question) => {
-        const answer = result.answers.find((item) => item.questionId.toString() === question._id.toString());
+        const answer = Array.from(result.answers).find(
+          (item) => item.questionId.toString() === question._id.toString(),
+        );
         return {
           questionId: question._id.toString(),
           question: question.text,
