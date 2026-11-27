@@ -61,6 +61,8 @@ The root `render.yaml` defines a free Render web service rooted at `backend`, wi
 3. In the Vercel project settings, add `VITE_API_URL` with the value `https://<your-render-service>.onrender.com/api` for Production, then redeploy the frontend. Vite embeds this value at build time.
 4. The frontend uses `http://localhost:4000/api` only in development. A production build without `VITE_API_URL` shows a configuration error instead of sending API requests to the visitor's localhost.
 
+Production authentication uses an HttpOnly, Secure, `SameSite=None` cookie so the Vercel frontend can send credentials to the Render API. Local development keeps `SameSite=Lax`.
+
 ## API overview
 
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
